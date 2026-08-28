@@ -1,0 +1,372 @@
+[
+  {
+    "type": "debug",
+    "name": "Debug",
+    "description": "Built-in nodes for testing workflows",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic",
+    "name": "Logic",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "time",
+    "name": "Time",
+    "description": "Schedules and delays — cron, intervals and waiting",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "amqp",
+    "name": "AMQP",
+    "description": "Publish to and consume from an AMQP broker such as RabbitMQ",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 65535
+        },
+        "vhost": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host",
+        "username",
+        "password"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "http",
+    "name": "HTTP",
+    "description": "Receive requests through a webhook, and call endpoints",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": "string"
+        },
+        "headers": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "headers"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "openai",
+    "name": "OpenAI",
+    "description": "Chat models, on OpenAI or anything speaking its API",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "apiKey"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "mastra",
+    "name": "Mastra",
+    "description": "Agents and workflows on a Mastra server",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "imap",
+    "name": "IMAP",
+    "description": "Reads a mailbox, and starts workflows from incoming email",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "default": 993,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 65535
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secure": {
+          "default": true,
+          "type": "boolean"
+        },
+        "allowInvalidCertificate": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "host",
+        "port",
+        "user",
+        "password",
+        "secure",
+        "allowInvalidCertificate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "smtp",
+    "name": "SMTP",
+    "description": "Sends email over SMTP",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "default": 587,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 65535
+        },
+        "secure": {
+          "default": false,
+          "type": "boolean"
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowInvalidCertificate": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "host",
+        "port",
+        "secure",
+        "user",
+        "password",
+        "from",
+        "allowInvalidCertificate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "slack",
+    "name": "Slack",
+    "description": "Posts to Slack, and starts workflows from messages",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "botToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appToken": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "botToken",
+        "appToken"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "github",
+    "name": "GitHub",
+    "description": "Opens issues and comments, and starts workflows from repository events",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUrl": {
+          "default": "https://api.github.com",
+          "type": "string"
+        },
+        "webhookSecret": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token",
+        "baseUrl",
+        "webhookSecret"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "notion",
+    "name": "Notion",
+    "description": "Creates and updates Notion pages, and reads database rows",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Internal integration token, from notion.so/my-integrations"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "postgres",
+    "name": "Postgres",
+    "description": "Query a Postgres database, and react to its notifications",
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "default": 5432,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 65535
+        },
+        "database": {
+          "type": "string",
+          "minLength": 1
+        },
+        "user": {
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "default": "",
+          "type": "string"
+        },
+        "ssl": {
+          "default": false,
+          "type": "boolean"
+        },
+        "connectionTimeoutMs": {
+          "default": 10000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 120000
+        }
+      },
+      "required": [
+        "host",
+        "port",
+        "database",
+        "user",
+        "password",
+        "ssl",
+        "connectionTimeoutMs"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

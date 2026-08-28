@@ -1,0 +1,1958 @@
+[
+  {
+    "type": "debug.manualTrigger",
+    "name": "Manual Trigger",
+    "description": "Starts a workflow manually",
+    "integrationType": "debug",
+    "requiresConnection": false,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "debug.log",
+    "name": "Log",
+    "description": "Logs data to the worker console",
+    "integrationType": "debug",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "description": "Written before the value, to tell one log node from another.",
+          "type": "string"
+        },
+        "message": {
+          "description": "Logged instead of the incoming value when set.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.if",
+    "name": "If",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "default": "",
+              "description": "Dotted path into the value being tested. Leave empty to test the value itself, which is what a plain string or number needs.",
+              "type": "string"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "equals",
+                "notEquals",
+                "contains",
+                "exists"
+              ],
+              "description": "How to compare. \"exists\" ignores the value and only asks whether the field is there."
+            },
+            "value": {
+              "description": "What to compare against. Expressible, so a condition can be written against something else in the run rather than a constant fixed when the workflow was authored.",
+              "anyOf": [
+                {},
+                {
+                  "type": "object",
+                  "properties": {
+                    "$expr": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "$expr"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "operator"
+          ],
+          "additionalProperties": false,
+          "description": "Tested against the value that arrives. True goes out of TRUE, false out of FALSE — and the branch not taken is skipped, along with everything downstream of it."
+        }
+      },
+      "required": [
+        "condition"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.switch",
+    "name": "Switch",
+    "description": "Sends a value down the first matching case, or to Default",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "cases": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "default": "",
+                "description": "Dotted path into the value being tested. Leave empty to test the value itself, which is what a plain string or number needs.",
+                "type": "string"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "equals",
+                  "notEquals",
+                  "contains",
+                  "exists"
+                ],
+                "description": "How to compare. \"exists\" ignores the value and only asks whether the field is there."
+              },
+              "value": {
+                "description": "What to compare against. Expressible, so a condition can be written against something else in the run rather than a constant fixed when the workflow was authored.",
+                "anyOf": [
+                  {},
+                  {
+                    "type": "object",
+                    "properties": {
+                      "$expr": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "$expr"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "operator",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Tested in order, first match wins — so put the specific case above the general one. Each case name becomes an output port, which is why renaming one breaks its edge and reordering does not."
+        }
+      },
+      "required": [
+        "cases"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.transform",
+    "name": "Transform",
+    "description": "Builds a new value from expressions over the run",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The shape to emit. Expressions are resolved anywhere inside it — nested objects, arrays, strings — so this is a full mapping language on its own. A literal passes through untouched."
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.inject",
+    "name": "Inject",
+    "description": "Emits a fixed value, with no input",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "value": {
+          "default": "",
+          "description": "The value to emit. Nothing flows in, so this is the whole output — and its shape is what everything downstream sees."
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.fanOut",
+    "name": "Fan Out",
+    "description": "Runs everything up to the matching Fan In once per item",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.fanIn",
+    "name": "Fan In",
+    "description": "Collects every branch of a Fan Out into one list",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.filter",
+    "name": "Filter",
+    "description": "Splits a collection into the items matching a condition and the rest",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "default": "",
+              "description": "Dotted path into the value being tested. Leave empty to test the value itself, which is what a plain string or number needs.",
+              "type": "string"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "equals",
+                "notEquals",
+                "contains",
+                "exists"
+              ],
+              "description": "How to compare. \"exists\" ignores the value and only asks whether the field is there."
+            },
+            "value": {
+              "description": "What to compare against. Expressible, so a condition can be written against something else in the run rather than a constant fixed when the workflow was authored.",
+              "anyOf": [
+                {},
+                {
+                  "type": "object",
+                  "properties": {
+                    "$expr": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "$expr"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "operator"
+          ],
+          "additionalProperties": false,
+          "description": "Tested against each item, not against the list as a whole."
+        }
+      },
+      "required": [
+        "condition"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.merge",
+    "name": "Merge",
+    "description": "Waits for several branches and combines them into one value",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "sources": {
+          "default": [
+            "a",
+            "b"
+          ],
+          "description": "The branches to wait for. Each name becomes an input port and the key it contributes, so a rename moves both.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "strategy": {
+          "default": "named",
+          "description": "\"named\" keeps branches apart under their source names, which is always safe. \"combined\" shallow-merges the incoming objects, later sources winning.",
+          "type": "string",
+          "enum": [
+            "named",
+            "combined"
+          ]
+        }
+      },
+      "required": [
+        "sources",
+        "strategy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "logic.loop",
+    "name": "Loop",
+    "description": "Runs everything up to the matching Fan In a fixed number of times",
+    "integrationType": "logic",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "times": {
+          "default": 1,
+          "description": "How many iterations. This is a counted repeat, not a while loop — everything up to the matching Fan In runs once per iteration.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "times"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "time.cron",
+    "name": "Cron",
+    "description": "Starts the workflow on a cron schedule",
+    "integrationType": "time",
+    "requiresConnection": false,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Standard cron expression. Checked when saved, so a typo is an error here rather than a trigger that silently never fires."
+        },
+        "timezone": {
+          "default": "UTC",
+          "description": "IANA zone name. \"Every day at 09:00\" is a different instant depending on where it is said.",
+          "type": "string",
+          "minLength": 1
+        },
+        "runOnActivate": {
+          "default": false,
+          "description": "Fire once as soon as the version is published, instead of waiting for the first occurrence.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expression",
+        "timezone",
+        "runOnActivate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "time.interval",
+    "name": "Interval",
+    "description": "Starts the workflow every N seconds",
+    "integrationType": "time",
+    "requiresConnection": false,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "How often to fire. Intervals live in this process, so occurrences missed during a restart are not backfilled."
+        },
+        "runOnActivate": {
+          "default": false,
+          "description": "Fire once as soon as the version is published, instead of waiting a full interval.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seconds",
+        "runOnActivate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "time.wait",
+    "name": "Wait",
+    "description": "Pauses the workflow for a number of seconds",
+    "integrationType": "time",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "default": 1,
+          "description": "How long to pause. Nodes run sequentially, so this holds the whole run rather than one branch, and a run interrupted mid-wait restarts the wait.",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 86400
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "seconds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "amqp.emitToExchange",
+    "name": "Emit to Exchange",
+    "description": "Publishes a message to an AMQP exchange",
+    "integrationType": "amqp",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "exchange": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Exchange to publish to. Empty string is RabbitMQ’s default exchange, which routes by queue name."
+        },
+        "routingKey": {
+          "default": "",
+          "description": "Routing key the exchange matches bindings against.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "headers": {
+          "default": {},
+          "description": "AMQP headers sent with the message.",
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "assertExchange": {
+          "default": false,
+          "description": "Declare the exchange before publishing, for a workflow that owns its topology rather than assuming it.",
+          "type": "boolean"
+        },
+        "exchangeType": {
+          "default": "topic",
+          "description": "Only used when the exchange is declared here.",
+          "type": "string",
+          "enum": [
+            "direct",
+            "topic",
+            "fanout",
+            "headers"
+          ]
+        },
+        "persistent": {
+          "default": true,
+          "description": "Ask the broker to write the message to disk, so it survives a broker restart.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "exchange",
+        "routingKey",
+        "headers",
+        "assertExchange",
+        "exchangeType",
+        "persistent"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "amqp.onQueue",
+    "name": "On Queue",
+    "description": "Starts the workflow for each message on an AMQP queue",
+    "integrationType": "amqp",
+    "requiresConnection": true,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Queue to consume from."
+        },
+        "assertQueue": {
+          "default": false,
+          "description": "Declare the queue on activation rather than assuming it exists.",
+          "type": "boolean"
+        },
+        "prefetch": {
+          "default": 1,
+          "description": "How many unacknowledged messages the broker may have in flight. A message is acknowledged once its run is recorded, not when the workflow finishes.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "requeueOnError": {
+          "default": true,
+          "description": "Put a message back on the queue when a run could not be started. Off sends it to the dead-letter exchange instead.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Optional JSON Schema for the shape arriving here. Declaring it types everything downstream — and it is enforced at run time, so a payload that does not match fails on this node rather than three nodes later."
+        }
+      },
+      "required": [
+        "queue",
+        "assertQueue",
+        "prefetch",
+        "requeueOnError"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "http.webhook",
+    "name": "Webhook",
+    "description": "Starts the workflow when its webhook URL is called",
+    "integrationType": "http",
+    "requiresConnection": false,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "method": {
+          "default": "POST",
+          "description": "Methods this trigger accepts. A request with any other method gets a 404 rather than starting a run.",
+          "type": "string",
+          "enum": [
+            "ANY",
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ]
+        },
+        "schema": {
+          "description": "Optional JSON Schema for the shape arriving here. Declaring it types everything downstream — and it is enforced at run time, so a payload that does not match fails on this node rather than three nodes later."
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "http.request",
+    "name": "HTTP Request",
+    "description": "Calls an HTTP endpoint and returns the response",
+    "integrationType": "http",
+    "requiresConnection": false,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "method": {
+          "default": "GET",
+          "description": "HTTP method.",
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD"
+          ]
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Full URL to call."
+        },
+        "headers": {
+          "default": {},
+          "description": "Sent with the request.",
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "timeoutMs": {
+          "default": 30000,
+          "description": "How long to wait before giving up on the response.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 600000
+        },
+        "failOnErrorStatus": {
+          "default": true,
+          "description": "Treat a 4xx or 5xx as a node failure. Off returns the response and lets the workflow decide.",
+          "type": "boolean"
+        },
+        "schema": {
+          "description": "Optional JSON Schema for the shape arriving here. Declaring it types everything downstream — and it is enforced at run time, so a payload that does not match fails on this node rather than three nodes later."
+        }
+      },
+      "required": [
+        "method",
+        "url",
+        "headers",
+        "timeoutMs",
+        "failOnErrorStatus"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "openai.llm",
+    "name": "LLM Call",
+    "description": "Sends a prompt to a chat model and returns its reply",
+    "integrationType": "openai",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "model": {
+          "default": "gpt-4o-mini",
+          "description": "Which chat model to call.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "system": {
+          "default": "",
+          "description": "The standing instruction — what this placement of the node is for, rather than what any one call asks.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "prompt": {
+          "default": "",
+          "description": "What to ask. Written as an expression against whatever arrived: {{ input.INPUT[0] }}, or {{ nodes.<id>.<port> }} for anything upstream.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "schema": {
+          "description": "Optional JSON Schema. Given one, the model is constrained to produce it and RESPONSE.object carries the parsed value — which is what turns this node’s output from unknown into something the editor can complete against."
+        }
+      },
+      "required": [
+        "model",
+        "system",
+        "prompt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "mastra.generate",
+    "name": "Agent Generate",
+    "description": "Sends a prompt to a Mastra agent and returns its reply",
+    "integrationType": "mastra",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Name of the Mastra agent to call."
+        }
+      },
+      "required": [
+        "agent"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "mastra.startRun",
+    "name": "Start Workflow Run",
+    "description": "Runs a Mastra workflow and returns its result",
+    "integrationType": "mastra",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Name of the Mastra workflow to run."
+        },
+        "input": {
+          "default": {},
+          "description": "Input for the run. A value delivered on the INPUT port wins over this, since it knows about this particular run.",
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "input"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "imap.onNewEmail",
+    "name": "On New Email",
+    "description": "Starts the workflow for each new message in a mailbox",
+    "integrationType": "imap",
+    "requiresConnection": true,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "mailbox": {
+          "default": "INBOX",
+          "description": "Which mailbox to watch.",
+          "type": "string",
+          "minLength": 1
+        },
+        "includeBody": {
+          "default": true,
+          "description": "Fetch and parse the message body. Attachments are always described rather than carried, since the payload is stored durably.",
+          "type": "boolean"
+        },
+        "markSeen": {
+          "default": true,
+          "description": "Mark a message read once its run is recorded. This is the only acknowledgement IMAP has — with it off, every reconnect replays the mailbox.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mailbox",
+        "includeBody",
+        "markSeen"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "smtp.sendMail",
+    "name": "Send Mail",
+    "description": "Sends an email over SMTP",
+    "integrationType": "smtp",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "to": {
+          "default": "",
+          "description": "Recipients. Accepts a comma-separated string, an array, or the { name, address } object imap.onNewEmail emits.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "from": {
+          "default": "",
+          "description": "Sender. Usually left blank: the connection supplies it, and most providers only accept the authenticated account.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "subject": {
+          "default": "",
+          "description": "Subject line.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "body": {
+          "default": "",
+          "description": "The plain-text body, read with an expression — {{ nodes.<id>.<port> }} for anything upstream.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "html": {
+          "default": "",
+          "description": "HTML body, sent alongside the plain text.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "cc": {
+          "default": "",
+          "description": "Copied recipients.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "bcc": {
+          "default": "",
+          "description": "Blind-copied recipients.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "replyTo": {
+          "default": "",
+          "description": "Where replies should go, when that is not the sender.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "to",
+        "from",
+        "subject",
+        "body",
+        "html",
+        "cc",
+        "bcc",
+        "replyTo"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "slack.onMessage",
+    "name": "On Message",
+    "description": "Starts the workflow for each Slack message the app can see",
+    "integrationType": "slack",
+    "requiresConnection": true,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "default": "",
+          "description": "Only start for messages in this channel. Leave blank for every channel the app can see.",
+          "type": "string"
+        },
+        "ignoreBots": {
+          "default": true,
+          "description": "On by default, and a loop-breaker rather than a preference: a workflow that triggers on a message and posts one would otherwise feed its own output back in forever.",
+          "type": "boolean"
+        },
+        "includeThreadReplies": {
+          "default": false,
+          "description": "Start for replies inside a thread too. Off for the same reason bots are ignored — a workflow answering in a thread would watch its own thread fill with work.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "channel",
+        "ignoreBots",
+        "includeThreadReplies"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "slack.postMessage",
+    "name": "Post Message",
+    "description": "Posts a message to a Slack channel",
+    "integrationType": "slack",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "default": "",
+          "description": "Channel id or name to post in.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "threadTs": {
+          "default": "",
+          "description": "Timestamp of a message to reply under, instead of posting to the channel.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "channel",
+        "threadTs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "github.onEvent",
+    "name": "On Repository Event",
+    "description": "Starts the workflow when GitHub sends a webhook",
+    "integrationType": "github",
+    "requiresConnection": true,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "event": {
+          "default": "",
+          "description": "Which GitHub event to listen for — issues, push, pull_request.",
+          "type": "string"
+        },
+        "action": {
+          "default": "",
+          "description": "Narrows to one action of that event, such as opened or closed. Leave blank for all of them.",
+          "type": "string"
+        },
+        "schema": {
+          "description": "Optional JSON Schema for the shape arriving here. Declaring it types everything downstream — and it is enforced at run time, so a payload that does not match fails on this node rather than three nodes later."
+        }
+      },
+      "required": [
+        "event",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "github.createIssue",
+    "name": "Create Issue",
+    "description": "Opens an issue on a repository",
+    "integrationType": "github",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "repository": {
+          "default": "",
+          "description": "owner/name of the repository.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "title": {
+          "default": "",
+          "description": "Issue title.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "labels": {
+          "default": [],
+          "description": "Labels to apply. They must already exist on the repository.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "repository",
+        "title",
+        "labels"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "github.comment",
+    "name": "Comment",
+    "description": "Comments on an issue or pull request",
+    "integrationType": "github",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "repository": {
+          "default": "",
+          "description": "owner/name of the repository.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "issue": {
+          "description": "Issue or pull request number. GitHub numbers both in one sequence, so a PR number works here.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "repository"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "notion.createPage",
+    "name": "Create Page",
+    "description": "Creates a page inside another Notion page",
+    "integrationType": "notion",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "parentPageId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "The page this one is created inside. For a database row, use Create Database Item instead."
+        },
+        "title": {
+          "default": "",
+          "description": "The page title, as plain text — built into Notion’s title shape for you.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "children": {
+          "default": [],
+          "description": "Block children, in Notion’s own shape. An expression can build the array.",
+          "anyOf": [
+            {},
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "parentPageId",
+        "title",
+        "children"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "notion.updatePage",
+    "name": "Update Page",
+    "description": "Updates a Notion page’s properties, or moves it to trash",
+    "integrationType": "notion",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "pageIdToUpdate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Page to update. A database row is a page, so this works on rows too."
+        },
+        "properties": {
+          "default": {},
+          "description": "Properties to set, in Notion’s own shape — { \"Status\": { \"select\": { \"name\": \"Done\" } } }. Merged rather than replaced, so anything left out keeps its value.",
+          "anyOf": [
+            {},
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "archived": {
+          "default": false,
+          "description": "Moves the page to trash, or restores it. Notion has no hard delete over the API, so this is as far as deleting goes.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "pageIdToUpdate",
+        "properties",
+        "archived"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "notion.queryDatabase",
+    "name": "Query Database",
+    "description": "Reads rows from a Notion database",
+    "integrationType": "notion",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "databaseId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Database to read. It must be shared with the integration."
+        },
+        "filter": {
+          "default": {},
+          "description": "Notion’s own filter object, passed through — { \"property\": \"Status\", \"select\": { \"equals\": \"Open\" } }.",
+          "anyOf": [
+            {},
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "sorts": {
+          "default": [],
+          "description": "Notion’s sorts array, passed through.",
+          "anyOf": [
+            {},
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "pageSize": {
+          "default": 100,
+          "description": "Rows per request, up to Notion’s limit of 100.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "fetchAll": {
+          "default": true,
+          "description": "Follow Notion’s cursor to the end rather than returning only the first page. Bounded either way, and HAS_MORE says whether the answer was cut short.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "databaseId",
+        "filter",
+        "sorts",
+        "pageSize",
+        "fetchAll"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "notion.createDatabaseItem",
+    "name": "Create Database Item",
+    "description": "Adds a row to a Notion database",
+    "integrationType": "notion",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "databaseId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Database to add the row to. It must be shared with the integration."
+        },
+        "properties": {
+          "default": {},
+          "description": "The row’s columns, in Notion’s own shape — each value wrapped in its property type, like { \"Count\": { \"number\": 3 } }.",
+          "anyOf": [
+            {},
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "title": {
+          "default": "",
+          "description": "Shortcut for the title column, as plain text. Ignored when properties already sets that key.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$expr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "$expr"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "titleProperty": {
+          "default": "Name",
+          "description": "Name of the title column in this database — Notion calls it whatever the first column is called.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "databaseId",
+        "properties",
+        "title",
+        "titleProperty"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "postgres.query",
+    "name": "Query",
+    "description": "Runs SQL and returns the rows it produced",
+    "integrationType": "postgres",
+    "requiresConnection": true,
+    "trigger": false,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The SQL to run. Deliberately not expressible: an expression here would be string interpolation into SQL. Values go on the PARAMS port, where the driver sends them out of band."
+        },
+        "schema": {
+          "description": "Optional JSON Schema for one returned row. Types the whole per-row branch downstream, and is checked at run time — so a renamed column fails here rather than later."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "postgres.listen",
+    "name": "On Notification",
+    "description": "Starts the workflow when a Postgres NOTIFY arrives",
+    "integrationType": "postgres",
+    "requiresConnection": true,
+    "trigger": true,
+    "config": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "NOTIFY channel to listen on. Quoted rather than interpolated, so case is preserved."
+        },
+        "parseJson": {
+          "default": true,
+          "description": "Parse the payload as JSON, rather than passing the string through.",
+          "type": "boolean"
+        },
+        "reconnectDelayMs": {
+          "default": 5000,
+          "description": "How long to wait before reconnecting after the session drops — which is the normal path for a long-lived listener, not the exceptional one.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 300000
+        }
+      },
+      "required": [
+        "channel",
+        "parseJson",
+        "reconnectDelayMs"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

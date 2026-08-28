@@ -1,0 +1,208 @@
+/*
+ * The palette is the app's, so the docs and the editor
+ * are visibly the same product.
+ *
+ * The ramp is built at hue 272 — the purple heart of the
+ * logo's 259°→348° sweep. That midpoint is chosen rather
+ * than either end because an accent has to work at every
+ * lightness: the crimson end goes muddy as a pale tint,
+ * the indigo end flat as a dark shade. The crimson comes
+ * back deliberately as the danger colour instead of being
+ * averaged away.
+ */
+
+:root {
+    --brand-50: #f8f3fc;
+    --brand-100: #f0e7f9;
+    --brand-200: #dfcbf0;
+    --brand-300: #c9a9e5;
+    --brand-400: #ab79d8;
+    --brand-500: #904dcb;
+    --brand-600: #7a31b9;
+    --brand-700: #65279b;
+    --brand-800: #52207e;
+    --brand-900: #421b65;
+    --brand-950: #2a1042;
+
+    --vp-c-brand-1: var(--brand-600);
+    --vp-c-brand-2: var(--brand-500);
+    --vp-c-brand-3: var(--brand-400);
+    --vp-c-brand-soft: rgba(122, 49, 185, 0.12);
+
+    --vp-c-danger-1: #a01f3a;
+    --vp-c-danger-2: #c22747;
+    --vp-c-danger-3: #d94a68;
+    --vp-c-danger-soft: rgba(194, 39, 71, 0.1);
+
+    --vp-home-hero-name-color: transparent;
+    --vp-home-hero-name-background: linear-gradient(
+        108deg,
+        #4c4bc4 0%,
+        var(--brand-600) 45%,
+        #c22747 100%
+    );
+
+    --vp-home-hero-image-background-image: linear-gradient(
+        108deg,
+        rgba(76, 75, 196, 0.45),
+        rgba(194, 39, 71, 0.45)
+    );
+    --vp-home-hero-image-filter: blur(52px);
+}
+
+/*
+ * Both blocks define every token they touch. One missing
+ * from the dark block falls back to its light value with
+ * no error — the same trap the app's palette has.
+ */
+.dark {
+    --vp-c-brand-1: var(--brand-400);
+    --vp-c-brand-2: var(--brand-300);
+    --vp-c-brand-3: var(--brand-500);
+    --vp-c-brand-soft: rgba(171, 121, 216, 0.14);
+
+    --vp-c-danger-1: #ea6b88;
+    --vp-c-danger-2: #c22747;
+    --vp-c-danger-3: #a01f3a;
+    --vp-c-danger-soft: rgba(234, 107, 136, 0.12);
+}
+
+/* ── reference tables ─────────────────────────────── */
+
+.schema-table,
+.port-table,
+.node-index,
+.integration-index {
+    display: table;
+    width: 100%;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.875rem;
+}
+
+.schema-table td,
+.port-table td,
+.node-index td,
+.integration-index td {
+    vertical-align: top;
+}
+
+.schema-table code,
+.port-table code {
+    font-size: 0.8125rem;
+}
+
+/*
+ * A type is a fact about the value, not a thing to click
+ * or copy, so it is set apart from the field name rather
+ * than dressed up like one.
+ */
+.schema-type {
+    background: transparent !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    color: var(--vp-c-text-2);
+}
+
+/*
+ * The type and its default belong on one line — split
+ * across two they read as two facts, and every row in
+ * the table grows a line for it.
+ */
+.schema-type-cell {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.schema-default code {
+    background: transparent;
+    color: var(--vp-c-text-2);
+}
+
+.schema-constraint,
+.integration-blurb {
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
+    color: var(--vp-c-text-3);
+}
+
+.schema-required {
+    color: var(--vp-c-danger-1);
+    font-weight: 700;
+    margin-left: 0.15rem;
+}
+
+.schema-empty {
+    color: var(--vp-c-text-3);
+    font-size: 0.875rem;
+}
+
+.schema-fx,
+.port-mode,
+.badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.schema-fx {
+    font-family: var(--vp-font-family-mono);
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.port-mode {
+    background: var(--vp-c-default-soft);
+    color: var(--vp-c-text-2);
+}
+
+.badge-trigger {
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.badge-connection {
+    background: var(--vp-c-default-soft);
+    color: var(--vp-c-text-2);
+}
+
+/* ── node sections ────────────────────────────────── */
+
+.node-badges {
+    margin: 0.25rem 0 0.75rem;
+}
+
+.node-type {
+    font-size: 0.8125rem;
+}
+
+.node-description {
+    margin: 0 0 1rem;
+}
+
+.node-detail h4 {
+    margin: 1.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-3);
+}
+
+.node-missing {
+    color: var(--vp-c-danger-1);
+}
+
+.node-chip {
+    margin-right: 0.3rem;
+    font-size: 0.75rem;
+}
+
+.site-stats {
+    color: var(--vp-c-text-2);
+}

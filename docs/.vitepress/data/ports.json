@@ -1,0 +1,1519 @@
+[
+  {
+    "type": "debug.manualTrigger",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Output",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Whatever the run was started with — the body of /run, or of a single-node or single-version test."
+        }
+      }
+    ]
+  },
+  {
+    "type": "debug.log",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Whatever you want written to the worker console."
+        }
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "logic.if",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The value being tested. Forwarded untouched, so whatever type arrives here is what leaves."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "TRUE",
+        "name": "True",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The value, when the condition held. The other branch emits nothing, so everything downstream of it skips."
+        }
+      },
+      {
+        "id": "FALSE",
+        "name": "False",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The value, when the condition did not hold."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.switch",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The value being tested against each case in order."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "DEFAULT",
+        "name": "Default",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The value, when no case matched. Always present, so an unmatched value is never silently swallowed."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.transform",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Whatever reaches it. Declared so an unwired transform is unreachable rather than a start node."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Output",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The resolved config — this node emits nothing else, so its shape is the shape of the config."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.inject",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Output",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The configured value. Nothing flows in, so this runs at the start of every run."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.fanOut",
+    "inputs": [
+      {
+        "id": "ITEMS",
+        "name": "Items",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "The collection to split. Everything up to the matching Fan In runs once per item."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "ITEM",
+        "name": "Item",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "One item. The scheduler splits the collection and validates each element against the port it lands on."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.fanIn",
+    "inputs": [
+      {
+        "id": "ITEM",
+        "name": "Item",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "One value per branch of the fan-out. Accumulates rather than overwriting, which is what COLLECTION means."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "ITEMS",
+        "name": "Items",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "Everything the scope produced, as a list. Emitted even when nothing arrived — an empty collection is a real answer."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.filter",
+    "inputs": [
+      {
+        "id": "ITEMS",
+        "name": "Items",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "The collection to narrow. Must be a list."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "KEPT",
+        "name": "Kept",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "The items the condition kept, in their original order. Always emitted, even when empty."
+        }
+      },
+      {
+        "id": "DROPPED",
+        "name": "Dropped",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "The items it did not. Always emitted, even when empty — a node counting rejects should run whether or not there were any."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.merge",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "MERGED",
+        "name": "Merged",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false,
+          "description": "The branches combined — keyed by source name, or shallow-merged, depending on the strategy."
+        }
+      }
+    ]
+  },
+  {
+    "type": "logic.loop",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "INDEX",
+        "name": "Index",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Which iteration this is, counting from zero."
+        }
+      }
+    ]
+  },
+  {
+    "type": "time.cron",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Tick",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "firedAt": {
+              "type": "string"
+            },
+            "scheduledFor": {
+              "type": "string"
+            },
+            "expression": {
+              "type": "string"
+            },
+            "timezone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "firedAt",
+            "scheduledFor",
+            "expression",
+            "timezone"
+          ],
+          "additionalProperties": false,
+          "description": "When this occurrence fired, and when the next one is due."
+        }
+      }
+    ]
+  },
+  {
+    "type": "time.interval",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Tick",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "firedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "firedAt"
+          ],
+          "additionalProperties": false,
+          "description": "When this tick fired."
+        }
+      }
+    ]
+  },
+  {
+    "type": "time.wait",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Forwarded untouched once the wait is over, so this node composes mid-chain."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Output",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Exactly what arrived, after the pause."
+        }
+      }
+    ]
+  },
+  {
+    "type": "amqp.emitToExchange",
+    "inputs": [
+      {
+        "id": "MESSAGE",
+        "name": "Message",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The message body. An object is sent as JSON."
+        }
+      },
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "PUBLISHED",
+        "name": "Published",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "exchange": {
+              "type": "string"
+            },
+            "routingKey": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "number"
+            },
+            "message": {}
+          },
+          "required": [
+            "exchange",
+            "routingKey",
+            "bytes",
+            "message"
+          ],
+          "additionalProperties": false,
+          "description": "Confirmation that the broker accepted the message — this node waits for it, so a success here means the broker really has it."
+        }
+      }
+    ]
+  },
+  {
+    "type": "amqp.onQueue",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "MESSAGE",
+        "name": "Message",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "content": {},
+            "fields": {
+              "type": "object",
+              "properties": {
+                "exchange": {
+                  "type": "string"
+                },
+                "routingKey": {
+                  "type": "string"
+                },
+                "redelivered": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "exchange",
+                "routingKey",
+                "redelivered"
+              ],
+              "additionalProperties": false
+            },
+            "properties": {
+              "type": "object",
+              "properties": {
+                "contentType": {
+                  "type": "string"
+                },
+                "messageId": {
+                  "type": "string"
+                },
+                "correlationId": {
+                  "type": "string"
+                },
+                "timestamp": {
+                  "type": "number"
+                },
+                "headers": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "content",
+            "fields",
+            "properties"
+          ],
+          "additionalProperties": false,
+          "description": "The delivery: decoded content, plus the routing metadata a graph branches on. Type the content with the schema config item."
+        }
+      }
+    ]
+  },
+  {
+    "type": "http.webhook",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Request",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "headers": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "query": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "body": {}
+          },
+          "required": [
+            "method",
+            "headers",
+            "query",
+            "body"
+          ],
+          "additionalProperties": false,
+          "description": "The request, as the route received it. Sensitive headers are redacted before this is stored as execution input. Type the body with the schema config item."
+        }
+      }
+    ]
+  },
+  {
+    "type": "http.request",
+    "inputs": [
+      {
+        "id": "BODY",
+        "name": "Body",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Sent as the request body. Ignored for a GET."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "RESPONSE",
+        "name": "Response",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "number"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "headers": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "body": {}
+          },
+          "required": [
+            "status",
+            "ok",
+            "headers",
+            "body"
+          ],
+          "additionalProperties": false,
+          "description": "Status, headers and the parsed body. Type the body with the schema config item."
+        }
+      }
+    ]
+  },
+  {
+    "type": "openai.llm",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "RESPONSE",
+        "name": "Response",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            },
+            "finishReason": {
+              "type": "string"
+            },
+            "usage": {}
+          },
+          "required": [
+            "text",
+            "model",
+            "finishReason",
+            "usage"
+          ],
+          "additionalProperties": false,
+          "description": "The reply, with the model and token usage beside it. Read the text as nodes.<id>.RESPONSE.text; with a schema configured, object carries the parsed value."
+        }
+      }
+    ]
+  },
+  {
+    "type": "mastra.generate",
+    "inputs": [
+      {
+        "id": "PROMPT",
+        "name": "Prompt",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "minLength": 1,
+          "description": "What to ask the agent."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "TEXT",
+        "name": "Text",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "description": "Just the reply text."
+        }
+      },
+      {
+        "id": "RESPONSE",
+        "name": "Response",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "The whole response. Mastra’s shape carries more than the text and has changed across versions, which is why it is read defensively."
+        }
+      }
+    ]
+  },
+  {
+    "type": "mastra.startRun",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "Input for the run. Wins over the input config item, since it knows about this particular run."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "RESULT",
+        "name": "Result",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "What the Mastra workflow returned. This waits for it to finish, bounded by the node’s own timeout."
+        }
+      },
+      {
+        "id": "RUN_ID",
+        "name": "Run ID",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "description": "Mastra’s id for the run, for tracing it on their side."
+        }
+      }
+    ]
+  },
+  {
+    "type": "imap.onNewEmail",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "EMAIL",
+        "name": "Email",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "uid": {
+              "type": "number"
+            },
+            "mailbox": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "from": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "address"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cc": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "messageId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inReplyTo": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "size": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            },
+            "html": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "filename": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "contentType",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "uid",
+            "mailbox",
+            "subject",
+            "from",
+            "to",
+            "cc",
+            "date",
+            "messageId",
+            "inReplyTo",
+            "flags",
+            "size"
+          ],
+          "additionalProperties": false,
+          "description": "The message. Attachments are described — filename, type, size — never carried, because this payload is stored durably."
+        }
+      }
+    ]
+  },
+  {
+    "type": "smtp.sendMail",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "SENT",
+        "name": "Sent",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "messageId": {
+              "type": "string"
+            },
+            "accepted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rejected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "response": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "messageId",
+            "accepted",
+            "rejected",
+            "response"
+          ],
+          "additionalProperties": false,
+          "description": "What the server accepted, including the message id and any rejected recipients."
+        }
+      }
+    ]
+  },
+  {
+    "type": "slack.onMessage",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "MESSAGE",
+        "name": "Message",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "channelType": {
+              "type": "string"
+            },
+            "user": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "ts": {
+              "type": "string"
+            },
+            "threadTs": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "botId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "teamId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "channel",
+            "channelType",
+            "user",
+            "text",
+            "ts",
+            "threadTs",
+            "botId",
+            "teamId"
+          ],
+          "additionalProperties": false,
+          "description": "The message, with the channel and user that sent it."
+        }
+      }
+    ]
+  },
+  {
+    "type": "slack.postMessage",
+    "inputs": [
+      {
+        "id": "TEXT",
+        "name": "Text",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "description": "The message text."
+        }
+      },
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "POSTED",
+        "name": "Posted",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "ts": {
+              "type": "string"
+            },
+            "threadTs": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "channel",
+            "ts",
+            "threadTs",
+            "text"
+          ],
+          "additionalProperties": false,
+          "description": "The posted message, including the timestamp — which is what a later reply threads under."
+        }
+      }
+    ]
+  },
+  {
+    "type": "github.onEvent",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "EVENT",
+        "name": "Event",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "event": {
+              "type": "string"
+            },
+            "action": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "delivery": {
+              "type": "string"
+            },
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sender": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "payload": {}
+          },
+          "required": [
+            "event",
+            "action",
+            "delivery",
+            "repository",
+            "sender",
+            "payload"
+          ],
+          "additionalProperties": false,
+          "description": "The event, with the repository and sender pulled out. Type the payload with the schema config item."
+        }
+      }
+    ]
+  },
+  {
+    "type": "github.createIssue",
+    "inputs": [
+      {
+        "id": "BODY",
+        "name": "Body",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "description": "The issue body, as Markdown."
+        }
+      },
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "ISSUE",
+        "name": "Issue",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "number"
+            },
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "number",
+            "url",
+            "title",
+            "state"
+          ],
+          "additionalProperties": false,
+          "description": "The created issue, including its number and URL."
+        }
+      }
+    ]
+  },
+  {
+    "type": "github.comment",
+    "inputs": [
+      {
+        "id": "BODY",
+        "name": "Body",
+        "required": true,
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "string",
+          "description": "The comment body, as Markdown."
+        }
+      },
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "COMMENT",
+        "name": "Comment",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "url"
+          ],
+          "additionalProperties": false,
+          "description": "The created comment, including its URL."
+        }
+      }
+    ]
+  },
+  {
+    "type": "notion.createPage",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "PAGE",
+        "name": "Page",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "createdTime": {
+              "type": "string"
+            },
+            "lastEditedTime": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "properties": {}
+          },
+          "required": [
+            "id",
+            "url",
+            "createdTime",
+            "lastEditedTime",
+            "archived",
+            "properties"
+          ],
+          "additionalProperties": false,
+          "description": "The page Notion created or updated. properties holds its columns, each wrapped in its property type — read one with an expression, since the shape is the database’s own."
+        }
+      }
+    ]
+  },
+  {
+    "type": "notion.updatePage",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "PAGE",
+        "name": "Page",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "createdTime": {
+              "type": "string"
+            },
+            "lastEditedTime": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "properties": {}
+          },
+          "required": [
+            "id",
+            "url",
+            "createdTime",
+            "lastEditedTime",
+            "archived",
+            "properties"
+          ],
+          "additionalProperties": false,
+          "description": "The page Notion created or updated. properties holds its columns, each wrapped in its property type — read one with an expression, since the shape is the database’s own."
+        }
+      }
+    ]
+  },
+  {
+    "type": "notion.queryDatabase",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "ROWS",
+        "name": "Rows",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "createdTime": {
+                "type": "string"
+              },
+              "lastEditedTime": {
+                "type": "string"
+              },
+              "archived": {
+                "type": "boolean"
+              },
+              "properties": {}
+            },
+            "required": [
+              "id",
+              "url",
+              "createdTime",
+              "lastEditedTime",
+              "archived",
+              "properties"
+            ],
+            "additionalProperties": false,
+            "description": "The page Notion created or updated. properties holds its columns, each wrapped in its property type — read one with an expression, since the shape is the database’s own."
+          },
+          "description": "The rows, as Notion page objects. properties holds the columns, each wrapped in its property type."
+        }
+      },
+      {
+        "id": "HAS_MORE",
+        "name": "Has more",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean",
+          "description": "True when Notion had more rows than this returned — so an answer can be told apart from a truncated one."
+        }
+      },
+      {
+        "id": "ROW_COUNT",
+        "name": "Row count",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "How many rows came back."
+        }
+      }
+    ]
+  },
+  {
+    "type": "notion.createDatabaseItem",
+    "inputs": [
+      {
+        "id": "INPUT",
+        "name": "Input",
+        "mode": "COLLECTION",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "description": "Carries order, not data: it says \"run once this has happened\". What arrived can be read with input.INPUT[0] if it is wanted at all, but everything this node needs is normally config. Several predecessors can converge here, and it is never required — so a branch that dies leaves this node skipped rather than failed."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "PAGE",
+        "name": "Page",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "createdTime": {
+              "type": "string"
+            },
+            "lastEditedTime": {
+              "type": "string"
+            },
+            "archived": {
+              "type": "boolean"
+            },
+            "properties": {}
+          },
+          "required": [
+            "id",
+            "url",
+            "createdTime",
+            "lastEditedTime",
+            "archived",
+            "properties"
+          ],
+          "additionalProperties": false,
+          "description": "The page Notion created or updated. properties holds its columns, each wrapped in its property type — read one with an expression, since the shape is the database’s own."
+        }
+      }
+    ]
+  },
+  {
+    "type": "postgres.query",
+    "inputs": [
+      {
+        "id": "PARAMS",
+        "name": "Params",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {},
+          "description": "Values for the query’s placeholders, sent out of band by the driver so they can never be read as SQL."
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "id": "ROWS",
+        "name": "Rows",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "description": "The rows the query returned — a list, which is what a Fan Out or a Filter takes. Type a row with the schema config item."
+        }
+      },
+      {
+        "id": "ROW_COUNT",
+        "name": "Row count",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "number",
+          "description": "How many rows were affected, which is what an UPDATE or DELETE has to report since it returns none."
+        }
+      }
+    ]
+  },
+  {
+    "type": "postgres.listen",
+    "inputs": [],
+    "outputs": [
+      {
+        "id": "OUTPUT",
+        "name": "Notification",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "payload": {},
+            "processId": {
+              "type": "number"
+            },
+            "receivedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "channel",
+            "payload",
+            "receivedAt"
+          ],
+          "additionalProperties": false,
+          "description": "The NOTIFY payload, parsed as JSON when configured."
+        }
+      }
+    ]
+  }
+]
